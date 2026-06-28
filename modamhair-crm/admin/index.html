@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>모담헤어 관리자</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+    :root {
+      --bg: #0f0f0f;
+      --panel: #161616;
+      --panel2: #1e1e1e;
+      --border: #2a2a2a;
+      --gold: #c8a96e;
+      --gold-dim: #8a7448;
+      --white: #e8e8e8;
+      --muted: #666;
+      --success: #4caf7d;
+      --warning: #f0a832;
+      --error: #e05555;
+      --blue: #5b9bd5;
+      --sidebar-w: 220px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── 로그인 ── */
+    #login-screen {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .login-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 48px 40px;
+      width: 360px;
+      text-align: center;
+    }
+
+    .login-logo {
+      font-size: 11px;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .login-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 32px;
+      color: var(--white);
+    }
+
+    .login-input {
+      width: 100%;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--white);
+      outline: none;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+    .login-input:focus { border-color: var(--gold); }
+
+    .login-btn {
+      width: 100%;
+      background: var(--gold);
+      color: #0a0a0a;
+      border: none;
+      border-radius: 3px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .login-btn:hover { opacity: 0.85; }
+
+    .login-err { color: var(--error); font-size: 13px; margin-top: 10px; display: none; }
+
+    /* ── 사이드바 ── */
+    #app { display: none; flex: 1; }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      z-index: 100;
+    }
+
+    .sidebar-brand {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-brand-sub {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-brand-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .nav {
+      flex: 1;
+      padding: 16px 0;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 20px;
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover { color: var(--white); background: rgba(255,255,255,0.03); }
+    .nav-item.active { color: var(--gold); border-left-color: var(--gold); background: rgba(200,169,110,0.06); }
+
+    .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-logout {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 2px;
+      cursor: pointer;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    /* ── 메인 ── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .page-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+    .btn-sm {
+      padding: 7px 14px;
+      border-radius: 2px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      font-weight: 500;
+      transition: opacity 0.15s;
+    }
+    .btn-sm:hover { opacity: 0.8; }
+    .btn-gold { background: var(--gold); color: #0a0a0a; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--white); }
+
+    .content { padding: 28px; flex: 1; }
+
+    /* ── 대시보드 카드 ── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 20px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .stat-value.gold { color: var(--gold); }
+    .stat-value.green { color: var(--success); }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ── 테이블 ── */
+    .table-container {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .table-title { font-size: 14px; font-weight: 600; }
+
+    .search-input {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--white);
+      outline: none;
+      width: 200px;
+    }
+    .search-input:focus { border-color: var(--gold); }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th {
+      background: var(--panel2);
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .badge-used { background: rgba(76,175,125,0.15); color: var(--success); }
+    .badge-pending { background: rgba(240,168,50,0.15); color: var(--warning); }
+    .badge-expired { background: rgba(100,100,100,0.2); color: var(--muted); }
+    .badge-issued { background: rgba(91,155,213,0.15); color: var(--blue); }
+
+    .btn-action {
+      padding: 4px 10px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--white);
+      transition: all 0.15s;
+    }
+    .btn-action:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-action.danger:hover { border-color: var(--error); color: var(--error); }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .page-btn {
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--white);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .page-btn.active { border-color: var(--gold); color: var(--gold); }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* 모달 */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 32px;
+      width: 480px;
+      max-width: 92vw;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 24px; }
+
+    .modal-field {
+      margin-bottom: 16px;
+    }
+
+    .modal-label {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .modal-value {
+      font-size: 14px;
+      color: var(--white);
+    }
+
+    .modal-input {
+      width: 100%;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--white);
+      outline: none;
+    }
+    .modal-input:focus { border-color: var(--gold); }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+      justify-content: flex-end;
+    }
+
+    .top10-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .top10-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 12px 16px;
+    }
+
+    .top10-rank {
+      width: 28px; height: 28px;
+      background: rgba(200,169,110,0.1);
+      border: 1px solid var(--gold-dim);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .top10-rank.gold-rank { background: var(--gold); color: #0a0a0a; border-color: var(--gold); }
+
+    .top10-info { flex: 1; }
+    .top10-name { font-size: 14px; font-weight: 500; }
+    .top10-phone { font-size: 12px; color: var(--muted); }
+
+    .top10-stats { text-align: right; font-size: 12px; }
+    .top10-count { color: var(--gold); font-size: 16px; font-weight: 700; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .hidden { display: none !important; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 12px 20px;
+      font-size: 14px;
+      z-index: 9999;
+      transition: transform 0.3s ease;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.success { border-color: var(--success); color: var(--success); }
+    .toast.error { border-color: var(--error); color: var(--error); }
+
+    .coupon-search-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .coupon-search-row {
+      display: flex; gap: 10px; align-items: center;
+    }
+
+    .coupon-search-input {
+      flex: 1;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--white);
+      outline: none;
+      text-transform: uppercase;
+    }
+    .coupon-search-input:focus { border-color: var(--gold); }
+
+    .coupon-result {
+      margin-top: 20px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- 로그인 -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Modam Hair</div>
+    <div class="login-title">관리자 로그인</div>
+    <input type="password" class="login-input" id="login-pw" placeholder="관리자 비밀번호" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">로그인</button>
+    <div class="login-err" id="login-err">비밀번호가 틀렸습니다.</div>
+  </div>
+</div>
+
+<!-- 앱 -->
+<div id="app" style="display:none; width:100%; display:none;">
+  <!-- 사이드바 -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-sub">CRM Admin</div>
+      <div class="sidebar-brand-name">모담헤어</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="showTab('dashboard', this)">
+        <span class="nav-icon">📊</span> 대시보드
+      </div>
+      <div class="nav-item" onclick="showTab('customers', this)">
+        <span class="nav-icon">👥</span> 고객 DB
+      </div>
+      <div class="nav-item" onclick="showTab('coupon-use', this)">
+        <span class="nav-icon">🎟️</span> 쿠폰 사용 처리
+      </div>
+      <div class="nav-item" onclick="showTab('referrals', this)">
+        <span class="nav-icon">🔗</span> 추천 관리
+      </div>
+      <div class="nav-item" onclick="showTab('points', this)">
+        <span class="nav-icon">⭐</span> 포인트 관리
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div>모담헤어 쿠폰 CRM</div>
+      <button class="btn-logout" onclick="logout()">로그아웃</button>
+    </div>
+  </div>
+
+  <!-- 메인 -->
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="current-page-title">대시보드</div>
+      <div class="topbar-actions">
+        <button class="btn-sm btn-gold" onclick="downloadExcel()">📥 엑셀 다운로드</button>
+        <button class="btn-sm btn-outline" onclick="refreshCurrent()">↻ 새로고침</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ── 대시보드 ── -->
+      <div id="tab-dashboard" class="tab-content active">
+        <div class="stat-grid" id="stat-grid">
+          <div class="stat-card"><div class="stat-label">총 쿠폰 발급</div><div class="stat-value" id="s-total">—</div><div class="stat-sub">누적</div></div>
+          <div class="stat-card"><div class="stat-label">오늘 발급</div><div class="stat-value green" id="s-today">—</div><div class="stat-sub">신규</div></div>
+          <div class="stat-card"><div class="stat-label">쿠폰 사용</div><div class="stat-value" id="s-used">—</div><div class="stat-sub">실제 방문</div></div>
+          <div class="stat-card"><div class="stat-label">사용 전환율</div><div class="stat-value gold" id="s-rate">—</div><div class="stat-sub">사용/발급</div></div>
+          <div class="stat-card"><div class="stat-label">추천 건수</div><div class="stat-value" id="s-ref">—</div><div class="stat-sub">추천 유입</div></div>
+          <div class="stat-card"><div class="stat-label">마케팅 동의</div><div class="stat-value" id="s-mkt">—</div><div class="stat-sub">재마케팅 가능</div></div>
+          <div class="stat-card"><div class="stat-label">적립 예정 포인트</div><div class="stat-value gold" id="s-pts">—</div><div class="stat-sub">P (미사용 쿠폰)</div></div>
+          <div class="stat-card"><div class="stat-label">총 고객 수</div><div class="stat-value" id="s-cust">—</div><div class="stat-sub">DB</div></div>
+        </div>
+
+        <div class="section-title">추천 TOP 10</div>
+        <div class="top10-list" id="top10-list">
+          <div class="empty-state">데이터를 불러오는 중...</div>
+        </div>
+      </div>
+
+      <!-- ── 고객 DB ── -->
+      <div id="tab-customers" class="tab-content">
+        <div class="table-container">
+          <div class="table-header">
+            <div class="table-title">고객 목록 <span id="customer-total" style="color:var(--muted);font-weight:400"></span></div>
+            <div style="display:flex;gap:8px;">
+              <input type="text" class="search-input" placeholder="이름 또는 전화번호 검색" id="customer-search" oninput="searchCustomers()">
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>이름</th>
+                  <th>전화번호</th>
+                  <th>가입일</th>
+                  <th>쿠폰번호</th>
+                  <th>쿠폰상태</th>
+                  <th>사용일</th>
+                  <th>추천코드(입력)</th>
+                  <th>내 추천코드</th>
+                  <th>추천수</th>
+                  <th>포인트</th>
+                  <th>마케팅</th>
+                  <th>메모</th>
+                  <th>관리</th>
+                </tr>
+              </thead>
+              <tbody id="customer-tbody">
+                <tr><td colspan="14" class="empty-state">데이터를 불러오는 중...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="customer-pagination"></div>
+        </div>
+      </div>
+
+      <!-- ── 쿠폰 사용 처리 ── -->
+      <div id="tab-coupon-use" class="tab-content">
+        <div class="coupon-search-box">
+          <div class="section-title">쿠폰 사용 처리</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">
+            고객이 방문하면 쿠폰 번호를 조회해 사용 처리하세요. 처리 시 추천인에게 포인트가 자동 적립됩니다.
+          </p>
+          <div class="coupon-search-row">
+            <input type="text" class="coupon-search-input" id="coupon-search-input" placeholder="쿠폰 번호 입력 (MD-XXXXXX-XXXX)" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+            <button class="btn-sm btn-gold" onclick="searchCoupon()">조회</button>
+          </div>
+          <div class="coupon-result hidden" id="coupon-result"></div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header">
+            <div class="table-title">최근 쿠폰 목록</div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>쿠폰번호</th>
+                  <th>고객명</th>
+                  <th>전화번호</th>
+                  <th>발급일</th>
+                  <th>만료일</th>
+                  <th>상태</th>
+                  <th>사용일</th>
+                  <th>처리</th>
+                </tr>
+              </thead>
+              <tbody id="coupon-tbody">
+                <tr><td colspan="8" class="empty-state">로딩 중...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 추천 관리 ── -->
+      <div id="tab-referrals" class="tab-content">
+        <div class="table-container">
+          <div class="table-header">
+            <div class="table-title">추천인 실적</div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>순위</th>
+                  <th>이름</th>
+                  <th>전화번호</th>
+                  <th>추천코드</th>
+                  <th>추천 수</th>
+                  <th>확정 수</th>
+                  <th>누적 포인트</th>
+                </tr>
+              </thead>
+              <tbody id="referral-tbody">
+                <tr><td colspan="7" class="empty-state">데이터를 불러오는 중...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 포인트 관리 ── -->
+      <div id="tab-points" class="tab-content">
+        <div class="coupon-search-box" style="margin-bottom:24px;">
+          <div class="section-title">수동 포인트 지급/차감</div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <input type="text" class="modal-input" id="pt-phone" placeholder="고객 전화번호 조회">
+            <div id="pt-customer-info" style="font-size:13px;color:var(--muted);"></div>
+            <select class="modal-input" id="pt-type">
+              <option value="earn">적립 (지급)</option>
+              <option value="use">차감 (사용)</option>
+            </select>
+            <input type="number" class="modal-input" id="pt-amount" placeholder="포인트 금액">
+            <input type="text" class="modal-input" id="pt-reason" placeholder="사유 (예: 이벤트 보상, 포인트 사용 등)">
+            <button class="btn-sm btn-gold" onclick="addPoint()" style="width:fit-content;">포인트 처리</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header">
+            <div class="table-title">포인트 이력</div>
+            <input type="text" class="search-input" placeholder="전화번호 검색" id="pt-search" oninput="loadPointHistory()">
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>일시</th>
+                  <th>고객명</th>
+                  <th>전화번호</th>
+                  <th>구분</th>
+                  <th>포인트</th>
+                  <th>사유</th>
+                </tr>
+              </thead>
+              <tbody id="point-tbody">
+                <tr><td colspan="6" class="empty-state">데이터를 불러오는 중...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- 메모 모달 -->
+<div class="modal-overlay" id="memo-modal">
+  <div class="modal">
+    <div class="modal-title">메모 수정</div>
+    <input type="hidden" id="memo-customer-id">
+    <div class="modal-field">
+      <div class="modal-label">고객명</div>
+      <div class="modal-value" id="memo-customer-name"></div>
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">메모</div>
+      <textarea class="modal-input" id="memo-text" rows="4" style="resize:vertical;"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sm btn-outline" onclick="closeModal('memo-modal')">취소</button>
+      <button class="btn-sm btn-gold" onclick="saveMemo()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let adminToken = null;
+  let currentPage = 1;
+  let searchTimer = null;
+  let currentTab = 'dashboard';
+
+  // ── 로그인 ──
+  async function doLogin() {
+    const pw = document.getElementById('login-pw').value;
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw })
+      });
+      const data = await res.json();
+      if (data.success) {
+        adminToken = data.token;
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('app').style.display = 'flex';
+        loadDashboard();
+      } else {
+        document.getElementById('login-err').style.display = 'block';
+      }
+    } catch(e) {
+      document.getElementById('login-err').style.display = 'block';
+    }
+  }
+
+  function logout() {
+    adminToken = null;
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('login-pw').value = '';
+  }
+
+  // ── 탭 전환 ──
+  function showTab(tab, el) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    el.classList.add('active');
+    currentTab = tab;
+
+    const titles = { dashboard:'대시보드', customers:'고객 DB', 'coupon-use':'쿠폰 사용 처리', referrals:'추천 관리', points:'포인트 관리' };
+    document.getElementById('current-page-title').textContent = titles[tab] || tab;
+
+    if (tab === 'dashboard') loadDashboard();
+    else if (tab === 'customers') { currentPage = 1; loadCustomers(); }
+    else if (tab === 'coupon-use') loadCoupons();
+    else if (tab === 'referrals') loadReferrals();
+    else if (tab === 'points') { loadPointHistory(); }
+  }
+
+  function refreshCurrent() { showTab(currentTab, document.querySelector('.nav-item.active')); }
+
+  // ── 대시보드 ──
+  async function loadDashboard() {
+    const res = await fetch('/api/admin/dashboard');
+    const data = await res.json();
+    if (!data.success) return;
+    const s = data.stats;
+    document.getElementById('s-total').textContent = s.totalIssued.toLocaleString();
+    document.getElementById('s-today').textContent = s.todayIssued.toLocaleString();
+    document.getElementById('s-used').textContent = s.totalUsed.toLocaleString();
+    document.getElementById('s-rate').textContent = s.totalIssued ? Math.round(s.totalUsed/s.totalIssued*100)+'%' : '0%';
+    document.getElementById('s-ref').textContent = s.totalReferrals.toLocaleString();
+    document.getElementById('s-mkt').textContent = s.marketingConsent.toLocaleString();
+    document.getElementById('s-pts').textContent = s.pendingPoints.toLocaleString();
+    document.getElementById('s-cust').textContent = s.totalCustomers.toLocaleString();
+
+    const top10El = document.getElementById('top10-list');
+    if (!data.top10.length) {
+      top10El.innerHTML = '<div class="empty-state">추천 데이터가 없습니다.</div>';
+      return;
+    }
+    top10El.innerHTML = data.top10.map((r, i) => `
+      <div class="top10-item">
+        <div class="top10-rank ${i===0?'gold-rank':''}">${i+1}</div>
+        <div class="top10-info">
+          <div class="top10-name">${r.name}</div>
+          <div class="top10-phone">${maskPhone(r.phone)} · ${r.my_referral_code}</div>
+        </div>
+        <div class="top10-stats">
+          <div class="top10-count">${r.referral_count}명</div>
+          <div style="color:var(--muted);">${(r.total_points||0).toLocaleString()}P</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── 고객 DB ──
+  async function loadCustomers(page = currentPage) {
+    const search = document.getElementById('customer-search').value;
+    const res = await fetch(`/api/admin/customers?page=${page}&search=${encodeURIComponent(search)}`);
+    const data = await res.json();
+    if (!data.success) return;
+
+    document.getElementById('customer-total').textContent = `(총 ${data.total}명)`;
+    currentPage = data.page;
+
+    const tbody = document.getElementById('customer-tbody');
+    if (!data.customers.length) {
+      tbody.innerHTML = '<tr><td colspan="14" class="empty-state">고객이 없습니다.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = data.customers.map(c => `
+      <tr>
+        <td style="color:var(--muted)">${c.customer_id}</td>
+        <td><strong>${c.name}</strong></td>
+        <td>${formatPhone(c.phone)}</td>
+        <td style="color:var(--muted);font-size:12px">${c.created_at?.slice(0,10)||'—'}</td>
+        <td style="font-size:11px;font-family:monospace;color:var(--gold)">${c.coupon_code||'—'}</td>
+        <td>${statusBadge(c.coupon_status)}</td>
+        <td style="color:var(--muted);font-size:12px">${c.coupon_used_at?.slice(0,10)||'—'}</td>
+        <td style="font-size:12px">${c.referred_by_code||'—'}</td>
+        <td style="font-family:monospace;color:var(--gold-dim)">${c.my_referral_code}</td>
+        <td style="text-align:center">${c.referral_count||0}</td>
+        <td style="color:var(--gold)">${(c.total_points||0).toLocaleString()}P</td>
+        <td>${c.marketing_consent ? '<span style="color:var(--success)">동의</span>' : '<span style="color:var(--muted)">미동의</span>'}</td>
+        <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)">${c.memo||''}</td>
+        <td>
+          <button class="btn-action" onclick="openMemoModal(${c.customer_id},'${c.name}','${(c.memo||'').replace(/'/g,"\\'")}')">메모</button>
+        </td>
+      </tr>
+    `).join('');
+
+    // 페이지네이션
+    const totalPages = Math.ceil(data.total / 50);
+    const pgEl = document.getElementById('customer-pagination');
+    if (totalPages <= 1) { pgEl.innerHTML = ''; return; }
+    pgEl.innerHTML = `
+      <button class="page-btn" onclick="loadCustomers(${Math.max(1,currentPage-1)})">◀</button>
+      <span>${currentPage} / ${totalPages}</span>
+      <button class="page-btn" onclick="loadCustomers(${Math.min(totalPages,currentPage+1)})">▶</button>
+    `;
+  }
+
+  function searchCustomers() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { currentPage = 1; loadCustomers(1); }, 400);
+  }
+
+  // ── 쿠폰 목록 ──
+  async function loadCoupons() {
+    const res = await fetch('/api/admin/customers?page=1');
+    const data = await res.json();
+    if (!data.success) return;
+
+    const tbody = document.getElementById('coupon-tbody');
+    const coupons = data.customers.filter(c => c.coupon_code);
+    if (!coupons.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-state">쿠폰 없음</td></tr>';
+      return;
+    }
+    tbody.innerHTML = coupons.map(c => `
+      <tr>
+        <td style="font-family:monospace;font-size:12px;color:var(--gold)">${c.coupon_code}</td>
+        <td>${c.name}</td>
+        <td>${formatPhone(c.phone)}</td>
+        <td style="font-size:12px;color:var(--muted)">${c.coupon_issued_at?.slice(0,10)||'—'}</td>
+        <td style="font-size:12px;color:var(--muted)">${c.expired_at||'—'}</td>
+        <td>${statusBadge(c.coupon_status)}</td>
+        <td style="font-size:12px;color:var(--muted)">${c.coupon_used_at?.slice(0,10)||'—'}</td>
+        <td>
+          ${c.coupon_status !== 'used'
+            ? `<button class="btn-action" onclick="useCoupon('${c.coupon_code}')">사용 처리</button>`
+            : `<button class="btn-action danger" onclick="cancelCoupon('${c.coupon_code}')">취소</button>`
+          }
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function searchCoupon() {
+    const code = document.getElementById('coupon-search-input').value.trim();
+    if (!code) return;
+    const resultEl = document.getElementById('coupon-result');
+    resultEl.classList.remove('hidden');
+    resultEl.innerHTML = '<div style="color:var(--muted);font-size:13px;">조회 중...</div>';
+
+    // 고객 DB에서 쿠폰 검색
+    const res = await fetch(`/api/admin/customers?search=${encodeURIComponent(code)}`);
+    const data = await res.json();
+    const c = data.customers?.find(x => x.coupon_code === code);
+
+    if (!c) {
+      resultEl.innerHTML = '<div style="color:var(--error);">해당 쿠폰을 찾을 수 없습니다.</div>';
+      return;
+    }
+
+    resultEl.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div><div class="modal-label">고객명</div><div style="font-size:15px;font-weight:600">${c.name}</div></div>
+          <div><div class="modal-label">전화번호</div><div>${formatPhone(c.phone)}</div></div>
+          <div><div class="modal-label">쿠폰번호</div><div style="font-family:monospace;color:var(--gold)">${c.coupon_code}</div></div>
+          <div><div class="modal-label">상태</div>${statusBadge(c.coupon_status)}</div>
+          <div><div class="modal-label">만료일</div><div>${c.expired_at||'—'}</div></div>
+          <div><div class="modal-label">추천코드</div><div>${c.referred_by_code||'없음'}</div></div>
+        </div>
+        ${c.coupon_status !== 'used'
+          ? `<button class="btn-sm btn-gold" onclick="useCoupon('${c.coupon_code}')">✓ 쿠폰 사용 처리</button>`
+          : `<div style="color:var(--success);font-size:14px;">✅ 이미 사용된 쿠폰입니다. (${c.coupon_used_at?.slice(0,10)})</div>
+             <button class="btn-sm btn-outline" onclick="cancelCoupon('${c.coupon_code}')">사용 취소</button>`
+        }
+      </div>
+    `;
+  }
+
+  async function useCoupon(code) {
+    if (!confirm(`쿠폰 [${code}]을 사용 처리할까요?\n추천인에게 포인트가 적립됩니다.`)) return;
+    const res = await fetch(`/api/admin/coupon/use/${code}`, { method: 'POST' });
+    const data = await res.json();
+    showToast(data.message, data.success ? 'success' : 'error');
+    if (data.success) { loadCoupons(); searchCoupon(); loadDashboard(); }
+  }
+
+  async function cancelCoupon(code) {
+    if (!confirm(`쿠폰 [${code}] 사용을 취소할까요?`)) return;
+    const res = await fetch(`/api/admin/coupon/cancel/${code}`, { method: 'POST' });
+    const data = await res.json();
+    showToast(data.message, data.success ? 'success' : 'error');
+    if (data.success) { loadCoupons(); }
+  }
+
+  // ── 추천 관리 ──
+  async function loadReferrals() {
+    const res = await fetch('/api/admin/referrals');
+    const data = await res.json();
+    if (!data.success) return;
+
+    const tbody = document.getElementById('referral-tbody');
+    if (!data.referrers.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-state">추천 데이터 없음</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.referrers.map((r, i) => `
+      <tr>
+        <td style="text-align:center;color:${i<3?'var(--gold)':'var(--muted)'};font-weight:700">${i+1}</td>
+        <td><strong>${r.name}</strong></td>
+        <td>${formatPhone(r.phone)}</td>
+        <td style="font-family:monospace;color:var(--gold)">${r.my_referral_code}</td>
+        <td style="text-align:center">${r.total_referred||0}명</td>
+        <td style="text-align:center;color:var(--success)">${r.confirmed_count||0}명</td>
+        <td style="color:var(--gold)">${(r.total_points||0).toLocaleString()}P</td>
+      </tr>
+    `).join('');
+  }
+
+  // ── 포인트 ──
+  async function loadPointHistory() {
+    const search = document.getElementById('pt-search').value;
+    const res = await fetch(`/api/admin/customers?search=${encodeURIComponent(search)}`);
+    const data = await res.json();
+
+    // 포인트 이력 - customers API 재활용 + points 별도 조회
+    const tbody = document.getElementById('point-tbody');
+    if (!data.customers?.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-state">데이터 없음</td></tr>';
+      return;
+    }
+    // 포인트 있는 고객만 표시
+    const withPoints = data.customers.filter(c => c.total_points > 0);
+    if (!withPoints.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-state">포인트 이력 없음</td></tr>';
+      return;
+    }
+    tbody.innerHTML = withPoints.map(c => `
+      <tr>
+        <td style="font-size:12px;color:var(--muted)">${c.created_at?.slice(0,10)||'—'}</td>
+        <td>${c.name}</td>
+        <td>${formatPhone(c.phone)}</td>
+        <td><span class="badge badge-issued">누적</span></td>
+        <td style="color:var(--gold)">${(c.total_points||0).toLocaleString()}P</td>
+        <td style="color:var(--muted);font-size:12px">추천 보상</td>
+      </tr>
+    `).join('');
+  }
+
+  async function addPoint() {
+    const phone = document.getElementById('pt-phone').value.replace(/[^0-9]/g,'');
+    const type = document.getElementById('pt-type').value;
+    const amount = parseInt(document.getElementById('pt-amount').value);
+    const reason = document.getElementById('pt-reason').value;
+
+    if (!phone || !amount || !reason) { showToast('모든 항목을 입력해주세요.', 'error'); return; }
+
+    // 고객 찾기
+    const searchRes = await fetch(`/api/admin/customers?search=${phone}`);
+    const searchData = await searchRes.json();
+    const c = searchData.customers?.find(x => x.phone === phone);
+    if (!c) { showToast('고객을 찾을 수 없습니다.', 'error'); return; }
+
+    const res = await fetch('/api/admin/points', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ customer_id: c.customer_id, amount: type === 'use' ? -amount : amount, reason, type })
+    });
+    const data = await res.json();
+    showToast(data.message, data.success ? 'success' : 'error');
+    if (data.success) {
+      document.getElementById('pt-amount').value = '';
+      document.getElementById('pt-reason').value = '';
+      loadPointHistory();
+    }
+  }
+
+  // ── 메모 모달 ──
+  function openMemoModal(id, name, memo) {
+    document.getElementById('memo-customer-id').value = id;
+    document.getElementById('memo-customer-name').textContent = name;
+    document.getElementById('memo-text').value = memo;
+    document.getElementById('memo-modal').classList.add('open');
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  async function saveMemo() {
+    const id = document.getElementById('memo-customer-id').value;
+    const memo = document.getElementById('memo-text').value;
+    const res = await fetch('/api/admin/customer/memo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ customer_id: id, memo })
+    });
+    const data = await res.json();
+    if (data.success) {
+      closeModal('memo-modal');
+      showToast('메모가 저장되었습니다.', 'success');
+      loadCustomers();
+    }
+  }
+
+  // ── 엑셀 ──
+  function downloadExcel() {
+    window.open('/api/admin/export', '_blank');
+  }
+
+  // ── 유틸 ──
+  function statusBadge(status) {
+    if (status === 'used') return '<span class="badge badge-used">사용완료</span>';
+    if (status === 'expired') return '<span class="badge badge-expired">만료</span>';
+    return '<span class="badge badge-issued">미사용</span>';
+  }
+
+  function maskPhone(phone) {
+    if (!phone || phone.length < 10) return phone;
+    return phone.slice(0,3) + '-****-' + phone.slice(-4);
+  }
+
+  function formatPhone(phone) {
+    if (!phone) return '—';
+    const p = phone.replace(/[^0-9]/g, '');
+    if (p.length === 11) return p.slice(0,3)+'-'+p.slice(3,7)+'-'+p.slice(7);
+    if (p.length === 10) return p.slice(0,3)+'-'+p.slice(3,6)+'-'+p.slice(6);
+    return phone;
+  }
+
+  function showToast(msg, type = '') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast ' + type + ' show';
+    setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  // 모달 외부 클릭 닫기
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+  });
+</script>
+
+</body>
+</html>
